@@ -1,6 +1,6 @@
 SiiNunit
 {
-ui::window : _nameless.fv_root {
+ui::window : _nameless.wnd {
  window_handler: null
  clip_children: true
  keep_aspect: none
@@ -8,9 +8,9 @@ ui::window : _nameless.fv_root {
  first_direction_focus_id: 0
  fitting: false
  my_children: 3
- my_children[0]: _nameless.fv_feed
- my_children[1]: _nameless.fv_drawn
- my_children[2]: _nameless.fv_detect
+ my_children[0]: _nameless._.front_feed
+ my_children[1]: _nameless._.ui_drawn
+ my_children[2]: _nameless._.front_detect
  coords_l: 0
  coords_r: 512
  coords_t: 256
@@ -26,7 +26,7 @@ ui::window : _nameless.fv_root {
  my_parent: null
 }
 
-ui::text : _nameless.fv_feed {
+ui::text : _nameless._.front_feed {
  text: "<img src=/material/environment/mirror/front_1x1_ui.mat xscale=stretch yscale=stretch color=FFFFFFFF>"
  coords_l: 0
  coords_r: 512
@@ -40,10 +40,10 @@ ui::text : _nameless.fv_feed {
  layer: 1
  tab: -1
  pointer: -1
- my_parent: _nameless.fv_root
+ my_parent: _nameless.wnd
 }
 
-ui::text : _nameless.fv_drawn {
+ui::text : _nameless._.ui_drawn {
  text: "<color value=FF23D6C8><img src=/material/ui/white.mat width=18 height=6>"
  coords_l: 6
  coords_r: 24
@@ -57,10 +57,10 @@ ui::text : _nameless.fv_drawn {
  layer: 2
  tab: -1
  pointer: -1
- my_parent: _nameless.fv_root
+ my_parent: _nameless.wnd
 }
 
-ui::text : _nameless.fv_detect {
+ui::text : _nameless._.front_detect {
  text: "<color value=FFFFB44D><img src=/material/ui/white.mat width=18 height=6>"
  coords_l: 30
  coords_r: 48
@@ -74,6 +74,6 @@ ui::text : _nameless.fv_detect {
  layer: 2
  tab: -1
  pointer: -1
- my_parent: _nameless.fv_root
+ my_parent: _nameless.wnd
 }
 }

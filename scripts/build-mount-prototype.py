@@ -301,7 +301,7 @@ def write_texture(model_dir, name, width, height, color):
     header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
     (model_dir / f'{name}.tga').write_bytes(header + bytes(reversed(color)) * (width * height))
     (model_dir / f'{name}.tobj').write_text(
-        f'map 2d\n /{MODEL_PATH.as_posix()}/{name}.tga\naddr\n clamp\n clamp\n',
+        f'map 2d\n /{MODEL_PATH.as_posix()}/{name}.tga\naddr\n repeat\n repeat\ntrilinear\n',
         encoding='ascii',
     )
 
