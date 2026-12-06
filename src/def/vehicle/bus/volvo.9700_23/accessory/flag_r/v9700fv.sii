@@ -1,0 +1,19 @@
+SiiNunit
+{
+accessory_addon_data : v9700fv.volvo.9700_23.flag_r
+{
+	name: "FrontView Right-Front Camera"
+	price: 500
+	unlock: 0
+	part_type: aftermarket
+	icon: "bus/volvo_9700_23/accessory/mirror/camera_plastic"
+
+	exterior_model: "/vehicle/bus/v9700fv/camera.pmd"
+
+	overrides[]: "/def/vehicle/bus/volvo.9700_23/accessory/set_glass/v9700fv.sii"
+	suitable_for[]: "cam_pla.volvo.9700_23.mirror"
+
+	look: default
+	variant: default
+}
+}

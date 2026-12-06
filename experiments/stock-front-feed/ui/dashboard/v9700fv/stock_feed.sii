@@ -1,0 +1,207 @@
+SiiNunit
+{
+ui::window : _nameless.fv_root {
+ window_handler: null
+ clip_children: true
+ keep_aspect: none
+ user_string_data: ""
+ first_direction_focus_id: 0
+ fitting: false
+ my_children: 5
+ my_children[0]: _nameless.fv_mains
+ my_children[1]: _nameless.fv_front
+ my_children[2]: _nameless.fv_loaded
+ my_children[3]: _nameless.fv_gate
+ my_children[4]: _nameless.fv_left_loaded
+ coords_l: 0
+ coords_r: 512
+ coords_t: 682
+ coords_b: 0
+ area_l: 0
+ area_r: 512
+ area_t: 682
+ area_b: 0
+ id: 0
+ layer: 0
+ tab: -1
+ pointer: -1
+ my_parent: null
+}
+
+ui::group : _nameless.fv_mains {
+ fitting: false
+ my_children: 4
+ my_children[0]: _nameless.fv_close
+ my_children[1]: _nameless.fv_cs
+ my_children[2]: _nameless.fv_far
+ my_children[3]: _nameless.fv_fs
+ coords_l: 0
+ coords_r: 512
+ coords_t: 682
+ coords_b: 0
+ area_l: 0
+ area_r: 512
+ area_t: 682
+ area_b: 0
+ id: 1620
+ layer: 0
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::group : _nameless.fv_gate {
+ fitting: false
+ my_children: 1
+ my_children[0]: _nameless.fv_detected
+ coords_l: 0
+ coords_r: 512
+ coords_t: 682
+ coords_b: 0
+ area_l: 0
+ area_r: 512
+ area_t: 682
+ area_b: 0
+ id: 1640
+ layer: 0
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_close {
+ text: "<img src=/material/environment/mirror/close_1x2_ui.mat xscale=stretch yscale=stretch bottom=0.0557 top=0.9443 color=FFFFFFFF>"
+ coords_l: 0
+ coords_r: 254
+ coords_t: 682
+ coords_b: 228
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_mains
+}
+
+ui::text : _nameless.fv_cs {
+ text: "<img src=/material/environment/mirror/close_s_1x1_ui.mat xscale=stretch yscale=stretch bottom=0.0566 top=0.9434 color=FFFFFFFF>"
+ coords_l: 0
+ coords_r: 254
+ coords_t: 226
+ coords_b: 82
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_mains
+}
+
+ui::text : _nameless.fv_far {
+ text: "<img src=/material/environment/mirror/far_1x2_ui.mat xscale=stretch yscale=stretch bottom=0.0557 top=0.9443 color=FFFFFFFF>"
+ coords_l: 258
+ coords_r: 512
+ coords_t: 682
+ coords_b: 228
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_mains
+}
+
+ui::text : _nameless.fv_fs {
+ text: "<img src=/material/environment/mirror/far_s_1x1_ui.mat xscale=stretch yscale=stretch bottom=0.0566 top=0.9434 color=FFFFFFFF>"
+ coords_l: 258
+ coords_r: 512
+ coords_t: 226
+ coords_b: 167
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_mains
+}
+
+ui::text : _nameless.fv_front {
+ text: "<img src=/material/environment/mirror/front_1x1_ui.mat xscale=stretch yscale=stretch color=FFFFFFFF>"
+ coords_l: 258
+ coords_r: 512
+ coords_t: 123
+ coords_b: 36
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_loaded {
+ text: "<color value=FFFF00FF><img src=/material/ui/white.mat xscale=stretch height=40>"
+ coords_l: 258
+ coords_r: 512
+ coords_t: 167
+ coords_b: 123
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 2
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_left_loaded {
+ text: "<color value=FFFF00FF><img src=/material/ui/white.mat xscale=stretch height=72>"
+ coords_l: 0
+ coords_r: 254
+ coords_t: 79
+ coords_b: 0
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 2
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_detected {
+ text: "<color value=FFFFAA00><img src=/material/ui/white.mat xscale=stretch height=26>"
+ coords_l: 258
+ coords_r: 512
+ coords_t: 34
+ coords_b: 2
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_gate
+}
+}

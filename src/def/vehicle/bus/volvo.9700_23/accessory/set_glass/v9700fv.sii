@@ -1,0 +1,21 @@
+SiiNunit
+{
+accessory_addon_int_ui_data : v9700fv.volvo.9700_23.set_glass
+{
+	name: "FrontView Interior Display"
+	price: 350
+	unlock: 0
+	part_type: aftermarket
+	icon: "bus/volvo_9700_23/accessory/mirror/camera_plastic"
+
+	interior_model: "/vehicle/bus/v9700fv/display.pmd"
+
+	ui_path: "/ui/dashboard/v9700fv/frontview.sii"
+	ui_drawable_texture_path: "/vehicle/bus/v9700fv/frontview.tobj"
+	ui_drawable_size: (512, 256)
+	electric_type: vehicle_interior
+
+	look: default
+	variant: default
+}
+}

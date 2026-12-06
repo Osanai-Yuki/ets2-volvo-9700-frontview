@@ -1,0 +1,79 @@
+SiiNunit
+{
+ui::window : _nameless.fv_root {
+ window_handler: null
+ clip_children: true
+ keep_aspect: none
+ user_string_data: ""
+ first_direction_focus_id: 0
+ fitting: false
+ my_children: 3
+ my_children[0]: _nameless.fv_feed
+ my_children[1]: _nameless.fv_drawn
+ my_children[2]: _nameless.fv_detect
+ coords_l: 0
+ coords_r: 512
+ coords_t: 256
+ coords_b: 0
+ area_l: 0
+ area_r: 512
+ area_t: 256
+ area_b: 0
+ id: 0
+ layer: 0
+ tab: -1
+ pointer: -1
+ my_parent: null
+}
+
+ui::text : _nameless.fv_feed {
+ text: "<img src=/material/environment/mirror/front_1x1_ui.mat xscale=stretch yscale=stretch color=FFFFFFFF>"
+ coords_l: 0
+ coords_r: 512
+ coords_t: 256
+ coords_b: 0
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 1
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_drawn {
+ text: "<color value=FF23D6C8><img src=/material/ui/white.mat width=18 height=6>"
+ coords_l: 6
+ coords_r: 24
+ coords_t: 250
+ coords_b: 244
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 0
+ layer: 2
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+
+ui::text : _nameless.fv_detect {
+ text: "<color value=FFFFB44D><img src=/material/ui/white.mat width=18 height=6>"
+ coords_l: 30
+ coords_r: 48
+ coords_t: 250
+ coords_b: 244
+ area_l: 1
+ area_r: 0
+ area_t: 0
+ area_b: 1
+ id: 1640
+ layer: 2
+ tab: -1
+ pointer: -1
+ my_parent: _nameless.fv_root
+}
+}

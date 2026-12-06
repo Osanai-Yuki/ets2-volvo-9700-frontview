@@ -1,0 +1,17 @@
+# Local copies of game assets and generated packages
+/reference/*
+!/reference/README.md
+/dist/*
+!/dist/README.md
+
+# Local machine and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.py[cod]
+.venv/
