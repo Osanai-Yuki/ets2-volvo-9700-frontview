@@ -12,8 +12,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path('vehicle/bus/v9700fv')
-EFFECTS = ('eut2.dif', 'eut2.dif.lum')
-ALIASES = ('housing', 'screen')
+EFFECTS = ('eut2.dif.spec.weight.add.env.tsnmap', 'eut2.dif.lum')
+ALIASES = ('bezel', 'screen')
 
 # Locators the two accessories are mounted on. Rotations are stored as (w, x, y, z).
 # The exterior camera uses flag_r, which only exists in the cabin model; the
@@ -40,6 +40,7 @@ SET_GLASS_ROT = (6.123234262925839e-17, 0.0, 1.0, 0.0)
 SCREEN_CENTER = (-0.90, -0.2433, -0.4258)
 SCREEN_YAW = math.radians(34)
 SCREEN_FACE_DEPTH = 0.011
+SCREEN_LENS_WARP = 0.12
 
 
 def pix_vector(values):
@@ -102,10 +103,21 @@ def interior_point(point, direction):
     return to_local(INT_SET_GLASS_POS, INT_SET_GLASS_ROT, point, direction)
 
 
-def model_piece(index, faces):
+def model_piece(index, faces, *, with_tangents=False):
     streams = (('FLOAT3', '_POSITION'), ('FLOAT3', '_NORMAL'),
                ('FLOAT2', '_UV0'), ('FLOAT4', '_RGBA'))
-    vertices = [vertex for face in faces for vertex in face]
+    if with_tangents:
+        streams = streams[:2] + (('FLOAT4', '_TANGENT'),) + streams[2:]
+        vertices = []
+        for face in faces:
+            # In the bezel UVs, U follows edge 0–1. SCS stores handedness
+            # with V pointing up, before the PIM texture coordinate flip.
+            along_u = tuple(b - a for a, b in zip(face[0][0], face[1][0]))
+            length = math.hypot(*along_u)
+            tangent = (*[value / length for value in along_u], 1.0)
+            vertices.extend((pos, norm, tangent, uv, color) for pos, norm, uv, color in face)
+    else:
+        vertices = [vertex for face in faces for vertex in face]
     lines = ['Piece {', f' Index: {index}', f' Material: {index}',
              f' VertexCount: {len(vertices)}', f' TriangleCount: {len(faces) * 2}',
              f' StreamCount: {len(streams)}']
@@ -124,6 +136,16 @@ def model_piece(index, faces):
                       f'  {index * 2 + 1} ( {a} {a+3} {a+2} )'])
     lines.extend([' }', '}'])
     return '\n'.join(lines)
+
+
+def screen_uv(x, y):
+    """Apply a mild barrel warp with the input and output edges aligned."""
+    # Scale inward more toward the center of each axis. The cross terms bend
+    # straight lines without cropping the source frame or folding the UV grid.
+    u = x * (1 - SCREEN_LENS_WARP * (1 - x * x) * (1 - 0.5 * y * y))
+    v = y * (1 - SCREEN_LENS_WARP * (1 - y * y) * (1 - 0.5 * x * x))
+    # Retain the correction for the native mirror feed's horizontal reversal.
+    return ((1 - u) / 2, (1 - v) / 2)
 
 
 def display_model():
@@ -153,16 +175,22 @@ def display_model():
         face([(-x,-y,-z), (x,-y,-z), (x,-y,z), (-x,-y,z)], (0,-1,0)),
     ]
     x, y, z = 0.094, 0.047, SCREEN_FACE_DEPTH
-    # The native front mirror feed is horizontally reflected.
-    screen = face([(-x,-y,z), (x,-y,z), (x,y,z), (-x,y,z)], (0,0,1),
-                  uv=((1, 1), (0, 1), (0, 0), (1, 0)))
+    columns = [i / 8 - 1 for i in range(17)]
+    rows = [i / 4 - 1 for i in range(9)]
+    screen = []
+    for bottom, top in zip(rows, rows[1:]):
+        for left, right in zip(columns, columns[1:]):
+            corners = ((left, bottom), (right, bottom), (right, top), (left, top))
+            screen.append(face([(u * x, v * y, z) for u, v in corners], (0, 0, 1),
+                               uv=[screen_uv(u, v) for u, v in corners]))
+    face_count = len(housing) + len(screen)
     materials = '\n'.join(f'Material {{\n Alias: "{alias}"\n Effect: "{effect}"\n}}'
                           for alias, effect in zip(ALIASES, EFFECTS))
     return '\n'.join([
         'Header {\n FormatVersion: 5\n Source: "Volvo FrontView"\n Type: "Model"\n Name: "display"\n}',
-        'Global {\n VertexCount: 28\n TriangleCount: 14\n MaterialCount: 2\n'
+        f'Global {{\n VertexCount: {face_count * 4}\n TriangleCount: {face_count * 2}\n MaterialCount: 2\n'
         ' PieceCount: 2\n PartCount: 1\n BoneCount: 0\n LocatorCount: 0\n Skeleton: "display.pis"\n}',
-        materials, model_piece(0, housing), model_piece(1, [screen]),
+        materials, model_piece(0, housing, with_tangents=True), model_piece(1, screen),
         'Part {\n Name: "defaultpart"\n PieceCount: 2\n LocatorCount: 0\n Pieces: 0 1\n Locators: \n}', '',
     ])
 
@@ -262,37 +290,55 @@ def camera_model():
 
 def display_traits():
     materials = []
-    for alias, effect, texture in zip(ALIASES, EFFECTS, ('housing', 'frontview')):
-        extra_attrs = ''
-        attr_count = 3
-        if effect == 'eut2.dif.lum':
+    for alias, effect in zip(ALIASES, EFFECTS):
+        if alias == 'bezel':
+            diffuse = '0.22745 0.22745 0.22745'
+            specular = '0.23 0.23 0.23'
+            shininess = '24.0'
+            attr_count = 7
+            textures = (
+                ('texture_base', 'vehicle/bus/volvo_9700_23/interior/plastic_rough_02_gray_difspec'),
+                ('texture_nmap', 'vehicle/bus/volvo_9700_23/interior/plastic_rough_02_nrm'),
+                ('texture_reflection', 'material/environment/interior_reflection_blurry3'),
+            )
+            extra_attrs = '''
+  Attribute {
+   Format: FLOAT3
+   Tag: "env_factor"
+   Value: ( 0.35 0.35 0.35 )
+  }
+  Attribute {
+   Format: FLOAT2
+   Tag: "fresnel"
+   Value: ( 0.04 1.0 )
+  }'''
+        else:
+            diffuse = '1.0 1.0 1.0'
+            specular = '0.1 0.1 0.1'
+            shininess = '40.0'
             attr_count = 6
+            textures = (('texture_base', (MODEL_PATH / 'frontview').as_posix()),)
             extra_attrs = '''
   Attribute {
    Format: FLOAT2
    Tag: "aux[5]"
    Value: ( 2000.0 10.0 )
-  }
-  Attribute {
-   Format: FLOAT
-   Tag: "shininess"
-   Value: ( 40.0 )
-  }
-  Attribute {
-   Format: FLOAT3
-   Tag: "specular"
-   Value: ( 0.1 0.1 0.1 )
   }'''
+        texture_blocks = ''.join(f'''
+  Texture {{
+   Tag: "texture[{index}]:{tag}"
+   Value: "/{path}"
+  }}''' for index, (tag, path) in enumerate(textures))
         materials.append(f''' Material {{
   Alias: "{alias}"
   Effect: "{effect}"
   Flags: 0
   AttributeCount: {attr_count}
-  TextureCount: 1
+  TextureCount: {len(textures)}
   Attribute {{
    Format: FLOAT3
    Tag: "diffuse"
-   Value: ( 1.0 1.0 1.0 )
+   Value: ( {diffuse} )
   }}
   Attribute {{
    Format: FLOAT
@@ -304,10 +350,16 @@ def display_traits():
    Tag: "reflection"
    Value: ( 0.0 )
   }}{extra_attrs}
-  Texture {{
-   Tag: "texture[0]:texture_base"
-   Value: "/{MODEL_PATH.as_posix()}/{texture}"
+  Attribute {{
+   Format: FLOAT
+   Tag: "shininess"
+   Value: ( {shininess} )
   }}
+  Attribute {{
+   Format: FLOAT3
+   Tag: "specular"
+   Value: ( {specular} )
+  }}{texture_blocks}
  }}''')
     return '\n'.join([
         'Header {\n FormatVersion: 1\n Source: "Volvo FrontView"\n Type: "Trait"\n Name: "display"\n}',
@@ -397,8 +449,8 @@ def build(conversion_tools):
         if not (model_output / name).is_file():
             raise FileNotFoundError(model_output / name)
     materials = sorted((cache / 'automat').rglob('*.mat'))
-    if len(materials) != len(ALIASES):
-        raise ValueError(f'Expected two generated materials, found {len(materials)} under {cache}.')
+    if len(materials) != len(ALIASES) + 1:
+        raise ValueError(f'Expected three generated materials, found {len(materials)} under {cache}.')
 
     archive = ROOT / 'dist' / 'v9700fv_mount_prototype.zip'
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as out:

@@ -2,9 +2,9 @@
 
 为《欧洲卡车模拟 2》官方 Volvo 9700 DD 的左舵原厂电子后视镜配置，探索增加独立的右前方盲区摄像头和车内显示屏。项目以轻量化、原厂风格和尽量减少对原厂资源的覆盖为目标，保留导航、电子后视镜及其他车辆的功能。
 
-**当前状态 `v0.2.1` 测试版。** 基于用户确认功能正常的 `v0.1.8`。外置摄像头壳体移到右前挡风玻璃侧缘，采用短支臂和倒角外壳。新版外观待进游戏核对。显示屏占用 `set_glass` 槽位，会替换原厂装饰玻璃件。[复测步骤](docs/mount-prototype.md) · [调查记录](docs/investigation.md)
+**当前状态 `v0.2.3` 测试版。** 修正 `v0.2.2` 边框网格缺失切线的问题。保留低反光内饰材质和轻度广角变形。新版测试包由本地构建生成在 `dist/`。显示屏占用 `set_glass` 槽位，会替换原厂装饰玻璃件。[复测步骤](docs/mount-prototype.md) · [调查记录](docs/investigation.md)
 
-[下载 v0.2.1 测试包（ZIP）](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases/download/v0.2.1/v9700fv_mount_prototype.zip) · [全部预发布版本](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases)
+[下载 v0.2.3 测试包（ZIP）](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases/download/v0.2.3/v9700fv_mount_prototype.zip) · [全部预发布版本](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases)
 
 ## 项目概况
 
