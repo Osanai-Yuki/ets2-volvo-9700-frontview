@@ -18,7 +18,7 @@ Volvo 9700 DD FrontView（沃尔沃 9700 DD 电子前补盲系统）面向《欧
 
 | 项目 | 约定 |
 | --- | --- |
-| 显示名称 | 沃尔沃 9700 DD 右前补盲 \| Volvo 9700 DD FrontView |
+| 显示名称 | Volvo 9700 DD 右前补盲 \| Volvo 9700 DD FrontView |
 | 仓库名 | `ets2-volvo-9700-frontview` |
 | 本地安装包 | `v9700fv_mount_prototype.zip` |
 | 工坊版本目录 | `v9700fv_mount_prototype` |

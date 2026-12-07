@@ -1,6 +1,6 @@
 # Steam 创意工坊
 
-已公开发布 `v0.2.4`。SCS Workshop Uploader 1.62.1 校验通过，工坊标记了 Coaches DLC 依赖。[公开条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3852224944)
+当前发布版为 `v0.2.5`。SCS Workshop Uploader 1.62.1 校验通过，工坊标记了 Coaches DLC 依赖。[公开条目](https://steamcommunity.com/sharedfiles/filedetails/?id=3852224944)
 
 - 标题采用 [title.txt](title.txt)，中文在前，英文在后。
 - 创意工坊页面采用 [description.txt](description.txt)。[初稿与订阅者视角审读](listing-review.md)

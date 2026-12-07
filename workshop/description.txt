@@ -1,7 +1,7 @@
 本模组为官方沃尔沃 9700 DD 左舵车型增设右前补盲显示屏，安装于原厂右电子镜下方（见驾驶室截图）。接通车内电源后，屏幕会显示车头右前方的地面和路缘，进站或靠边时更容易判断距离。原厂电子镜和导航照常使用。
 
 [h2]适用配置[/h2]
-当前版本 v0.2.4。适配 ETS2 1.62 系列，需要 [url=https://store.steampowered.com/app/3809270/]Coaches DLC[/url]。仅适用于官方 Volvo 9700 DD 左舵车型，且须选装原厂电子镜。开发测试使用 ETS2 1.62.3.3。
+当前版本 v0.2.5。适配 ETS2 1.62 系列，需要 [url=https://store.steampowered.com/app/3809270/]Coaches DLC[/url]。仅适用于官方 Volvo 9700 DD 左舵车型，且须选装原厂电子镜。开发测试使用 ETS2 1.62.3.3。
 
 [h2]怎么安装[/h2]
 1. 订阅后，在游戏的 MOD 管理器中启用此模组。
@@ -15,7 +15,7 @@
 Adds a front-right blind-spot monitor to the official Volvo 9700 DD. The small horizontal screen below the factory right camera mirror shows the ground and curb near the front-right corner when interior power is on. The factory camera mirrors and navigation remain available.
 
 [b]Requirements[/b]
-Version v0.2.4. Requires ETS2 1.62.x and the [url=https://store.steampowered.com/app/3809270/]Coaches DLC[/url]. For the official left-hand-drive Volvo 9700 DD with Factory Camera Mirrors. Development testing used ETS2 1.62.3.3.
+Version v0.2.5. Requires ETS2 1.62.x and the [url=https://store.steampowered.com/app/3809270/]Coaches DLC[/url]. For the official left-hand-drive Volvo 9700 DD with Factory Camera Mirrors. Development testing used ETS2 1.62.3.3.
 
 [b]Installation[/b]
 1. Subscribe and enable this mod in Mod Manager.

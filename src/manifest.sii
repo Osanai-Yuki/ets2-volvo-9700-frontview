@@ -2,8 +2,8 @@ SiiNunit
 {
 mod_package : .v9700fv
 {
- package_version: "0.2.4"
- display_name: "沃尔沃 9700 DD 右前补盲 | Volvo 9700 DD FrontView"
+ package_version: "0.2.5"
+ display_name: "Volvo 9700 DD 右前补盲 | Volvo 9700 DD FrontView"
  author: "Volvo 9700 DD FrontView contributors"
  category[]: "tuning_parts"
  compatible_versions[]: "1.62.*"
