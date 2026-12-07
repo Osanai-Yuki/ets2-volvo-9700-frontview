@@ -1,5 +1,7 @@
 # 变更记录
 
+`v0.1.0` 至 `v0.2.1` 各版本均已作为 GitHub 预发布上传，安装包见 [Releases](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases)。以下条目按版本倒序记录。
+
 ## v0.2.1 外置相机壳体
 
 - 将外置壳体上移约 60 cm，安放在右前挡风玻璃侧缘。加上贴合车身的短支臂和收窄的倒角壳体，采用深灰材质。

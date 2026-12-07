@@ -4,14 +4,14 @@
 
 **当前状态 `v0.2.1` 测试版。** 基于用户确认功能正常的 `v0.1.8`。外置摄像头壳体移到右前挡风玻璃侧缘，采用短支臂和倒角外壳。新版外观待进游戏核对。显示屏占用 `set_glass` 槽位，会替换原厂装饰玻璃件。[复测步骤](docs/mount-prototype.md) · [调查记录](docs/investigation.md)
 
-[下载 v0.2.1 测试包（ZIP）](downloads/v0.2.1/v9700fv_mount_prototype.zip)
+[下载 v0.2.1 测试包（ZIP）](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases/download/v0.2.1/v9700fv_mount_prototype.zip) · [全部预发布版本](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases)
 
 ## 项目概况
 
 - 目标：ETS2 1.62、官方 Coaches DLC、Volvo 9700 DD；版本与实际依赖须以本地游戏及资源检查结果为准。
 - 计划文件名：`9700dd_frontview.scs`；资源标识前缀：`v9700fv`。
 - 首个原型目标：验证右前盲区实时画面，同时确认不会影响原厂电子后视镜。
-- 计划发布：Steam Workshop 和 GitHub。尚未发布。
+- 发布渠道：`v0.1.0` 至 `v0.2.1` 各版本已作为 GitHub 预发布上传；Steam Workshop 尚未发布。
 - 本目录是项目根目录；方案中另一个建议路径仅供参考，无需迁移。
 
 ## 从这里开始
