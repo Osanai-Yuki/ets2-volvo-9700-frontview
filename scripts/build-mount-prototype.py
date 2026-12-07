@@ -21,6 +21,13 @@ ALIASES = ('housing', 'screen')
 # models are positioned by the interior model, not the cabin model.
 FLAG_R_POS = (1.253600001335144, 2.8345611095428467, -6.5644659996032715)
 FLAG_R_ROT = (0.9985559582710266, 0.0, 0.0, -0.05372153967618942)
+# The virtual lens is positioned for the blind-spot view independently of
+# the visible housing, which mounts higher on the front pillar.
+FRONT_LENS_OFFSET = (-0.36, -0.744, -0.535)
+FRONT_YAW_DEGREES = -17
+FRONT_DOWN_DEGREES = 82
+HOUSING_MOUNT = (1.215, 2.735, -6.768)
+HOUSING_MOUNT_YAW = math.radians(25)
 INT_SET_GLASS_POS = (0.6869797706604004, 0.029369717463850975, -1.3499566316604614)
 INT_SET_GLASS_ROT = (6.123234262925839e-17, 0.0, 1.0, 0.0)
 # The interior model is the cabin frame translated by this offset, taken from the
@@ -30,6 +37,9 @@ CAB_TO_INT = (0.6869797706604004, -2.0000039711594582, 5.7000017166137695)
 # exterior set_glass locator, so it is still authored there and converted.
 SET_GLASS_POS = (0.0, 2.029369831085205, -7.049956798553467)
 SET_GLASS_ROT = (6.123234262925839e-17, 0.0, 1.0, 0.0)
+SCREEN_CENTER = (-0.90, -0.2433, -0.4258)
+SCREEN_YAW = math.radians(34)
+SCREEN_FACE_DEPTH = 0.011
 
 
 def pix_vector(values):
@@ -109,27 +119,26 @@ def model_piece(index, faces):
     lines.append(' Triangles {')
     for index in range(len(faces)):
         a = index * 4
-        lines.extend([f'  {index * 2} ( {a} {a+1} {a+2} )',
-                      f'  {index * 2 + 1} ( {a} {a+2} {a+3} )'])
+        # PIM triangles wind clockwise when viewed from the outward normal.
+        lines.extend([f'  {index * 2} ( {a} {a+2} {a+1} )',
+                      f'  {index * 2 + 1} ( {a} {a+3} {a+2} )'])
     lines.extend([' }', '}'])
     return '\n'.join(lines)
 
 
 def display_model():
     # The screen keeps its confirmed cab position below the factory right camera
-    # mirror; the accessory itself is mounted on the cup_holder locator.
-    center = (-0.90, -0.2433, -0.4258)
-    yaw = math.radians(34 + 180)
+    # mirror; the accessory itself is mounted on the interior set_glass locator.
+    yaw = SCREEN_YAW + math.pi
     cosine, sine = math.cos(yaw), math.sin(yaw)
 
     def rotate(x, y, z):
         return (x * cosine - z * sine, y, x * sine + z * cosine)
 
-    def face(points, normal):
-        uv = ((0, 1), (1, 1), (1, 0), (0, 0))
+    def face(points, normal, uv=((0, 1), (1, 1), (1, 0), (0, 0))):
         vertices = []
         for point, texture_coord in zip(points, uv):
-            position = tuple(a + b for a, b in zip(rotate(*point), center))
+            position = tuple(a + b for a, b in zip(rotate(*point), SCREEN_CENTER))
             position, direction = to_cab(position, rotate(*normal))
             vertices.append((*interior_point(position, direction), texture_coord, (1, 1, 1, 1)))
         return vertices
@@ -143,8 +152,10 @@ def display_model():
         face([(-x,y,z), (x,y,z), (x,y,-z), (-x,y,-z)], (0,1,0)),
         face([(-x,-y,-z), (x,-y,-z), (x,-y,z), (-x,-y,z)], (0,-1,0)),
     ]
-    x, y, z = 0.094, 0.043, 0.011
-    screen = face([(-x,-y,z), (x,-y,z), (x,y,z), (-x,y,z)], (0,0,1))
+    x, y, z = 0.094, 0.047, SCREEN_FACE_DEPTH
+    # The native front mirror feed is horizontally reflected.
+    screen = face([(-x,-y,z), (x,-y,z), (x,y,z), (-x,y,z)], (0,0,1),
+                  uv=((1, 1), (0, 1), (0, 0), (1, 0)))
     materials = '\n'.join(f'Material {{\n Alias: "{alias}"\n Effect: "{effect}"\n}}'
                           for alias, effect in zip(ALIASES, EFFECTS))
     return '\n'.join([
@@ -156,35 +167,83 @@ def display_model():
     ])
 
 
-def camera_model():
-    # Small original exterior camera pod on the right-front roof corner with
-    # forward-downward cam_m_f / cam_f locators, authored in the cabin frame and
-    # converted into the flag_r frame the model is mounted on.
-    def face(points, normal):
-        uv = ((0, 1), (1, 1), (1, 0), (0, 0))
-        vertices = []
-        for point, texture_coord in zip(points, uv):
-            position = tuple(FLAG_R_POS[i] + point[i] for i in range(3))
-            vertices.append((*exterior_point(position, normal), texture_coord, (1, 1, 1, 1)))
-        return vertices
+def front_camera_rotation():
+    """Aim the camera's -Z axis forward and down while keeping +Y upright."""
+    yaw = math.radians(-FRONT_YAW_DEGREES) / 2
+    pitch = math.radians(-FRONT_DOWN_DEGREES) / 2
+    return quat_mul((math.cos(yaw), 0, math.sin(yaw), 0),
+                    (math.cos(pitch), math.sin(pitch), 0, 0))
 
-    x, y, z = 0.028, 0.024, 0.038
-    pod = [
-        face([(-x,-y,z), (x,-y,z), (x,y,z), (-x,y,z)], (0,0,1)),
-        face([(x,-y,-z), (-x,-y,-z), (-x,y,-z), (x,y,-z)], (0,0,-1)),
-        face([(x,-y,z), (x,-y,-z), (x,y,-z), (x,y,z)], (1,0,0)),
-        face([(-x,-y,-z), (-x,-y,z), (-x,y,z), (-x,y,-z)], (-1,0,0)),
-        face([(-x,y,z), (x,y,z), (x,y,-z), (-x,y,-z)], (0,1,0)),
-        face([(-x,-y,-z), (x,-y,-z), (x,-y,z), (-x,-y,z)], (0,-1,0)),
-    ]
-    # Forward-downward orientation of the stock front mirror cameras, converted
-    # from the cabin frame into the rolled flag_r frame.
-    cam_rot_m_f = quat_mul(quat_conj(FLAG_R_ROT), (0.0251, 0.1527, -0.4346, -0.8872))
-    cam_rot_f = quat_mul(quat_conj(FLAG_R_ROT), (0.0711, 0.0526, 0.4293, 0.8988))
-    cam_pos, _ = exterior_point((FLAG_R_POS[0], FLAG_R_POS[1] - 0.028, FLAG_R_POS[2] - 0.02), (0, 0, 1))
+
+def camera_housing():
+    """Build a beveled camera housing and short mount in the cab frame."""
+    # Cross sections from the mounting pad through the arm and tapered cap.
+    # Distance, rise, sweep, half height, half depth and corner bevel in meters.
+    profiles = (
+        (0.000, 0.000, 0.000, 0.022, 0.038, 0.008),
+        (0.029, 0.000, 0.000, 0.019, 0.036, 0.008),
+        (0.050, -0.005, -0.005, 0.014, 0.025, 0.006),
+        (0.069, -0.009, -0.011, 0.026, 0.046, 0.010),
+        (0.109, -0.011, -0.020, 0.033, 0.053, 0.013),
+        (0.135, -0.009, -0.025, 0.029, 0.047, 0.013),
+        (0.146, -0.008, -0.023, 0.021, 0.034, 0.009),
+    )
+    cosine, sine = math.cos(HOUSING_MOUNT_YAW), math.sin(HOUSING_MOUNT_YAW)
+    mount_x, mount_y, mount_z = HOUSING_MOUNT
+    rings = []
+    for distance, rise, sweep, height, depth, bevel in profiles:
+        section = (
+            (-height, -depth + bevel), (-height + bevel, -depth),
+            (height - bevel, -depth), (height, -depth + bevel),
+            (height, depth - bevel), (height - bevel, depth),
+            (-height + bevel, depth), (-height, depth - bevel),
+        )
+        rings.append(tuple(
+            (mount_x + distance * cosine + (sweep + z) * sine,
+             mount_y + rise + y,
+             mount_z - distance * sine + (sweep + z) * cosine)
+            for y, z in section
+        ))
+
+    def face(points):
+        a, b, c, _ = points
+        ux, uy, uz = (end - start for start, end in zip(a, b))
+        vx, vy, vz = (end - start for start, end in zip(a, c))
+        cross = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+        length = math.hypot(*cross)
+        normal = tuple(value / length for value in cross)
+        uv = ((0, 1), (1, 1), (1, 0), (0, 0))
+        return [(*exterior_point(point, normal), texture_coord, (1, 1, 1, 1))
+                for point, texture_coord in zip(points, uv)]
+
+    faces = []
+    for inside, outside in zip(rings, rings[1:]):
+        for index in range(len(inside)):
+            following = (index + 1) % len(inside)
+            faces.append(face((inside[index], inside[following], outside[following], outside[index])))
+    for quad in ((0, 1, 2, 3), (0, 3, 4, 7), (7, 4, 5, 6)):
+        faces.append(face(tuple(rings[0][index] for index in reversed(quad))))
+        faces.append(face(tuple(rings[-1][index] for index in quad)))
+    return faces
+
+
+def camera_model():
+    housing = camera_housing()
+    lens = tuple(origin + offset for origin, offset in zip(FLAG_R_POS, FRONT_LENS_OFFSET))
+    # Keep both front mirror locators in the working cab coordinate frames.
+    half_yaw = SCREEN_YAW / 2
+    mirror_rot = (math.cos(half_yaw), 0, -math.sin(half_yaw), 0)
+    mirror_normal = apply(quat_matrix(mirror_rot), (0, 0, 1))
+    screen_center, _ = to_cab(SCREEN_CENTER, (0, 0, 1))
+    mirror_center = tuple(center + SCREEN_FACE_DEPTH * normal
+                          for center, normal in zip(screen_center, mirror_normal))
+    mirror_pos, _ = exterior_point(mirror_center, mirror_normal)
+    cam_rot_m_f = quat_mul(quat_conj(FLAG_R_ROT), mirror_rot)
+    cam_rot_f = quat_mul(quat_conj(FLAG_R_ROT), front_camera_rotation())
+    cam_pos, _ = exterior_point(lens, (0, 0, 1))
     locators = '\n'.join([
         f'Locator {{\n Name: "cam_m_f"\n Index: 0\n'
-        f' Position: {pix_vector(cam_pos)}\n'
+        f' Position: {pix_vector(mirror_pos)}\n'
         f' Rotation: {pix_vector(cam_rot_m_f)}\n Scale: {pix_vector((1,1,1))}\n}}',
         f'Locator {{\n Name: "cam_f"\n Index: 1\n'
         f' Position: {pix_vector(cam_pos)}\n'
@@ -192,10 +251,10 @@ def camera_model():
     ])
     return '\n'.join([
         'Header {\n FormatVersion: 5\n Source: "Volvo FrontView"\n Type: "Model"\n Name: "camera"\n}',
-        'Global {\n VertexCount: 24\n TriangleCount: 12\n MaterialCount: 1\n'
+        f'Global {{\n VertexCount: {len(housing) * 4}\n TriangleCount: {len(housing) * 2}\n MaterialCount: 1\n'
         ' PieceCount: 1\n PartCount: 1\n BoneCount: 0\n LocatorCount: 2\n Skeleton: "camera.pis"\n}',
         'Material {\n Alias: "housing"\n Effect: "eut2.dif"\n}',
-        model_piece(0, pod),
+        model_piece(0, housing),
         'Part {\n Name: "defaultpart"\n PieceCount: 1\n LocatorCount: 2\n Pieces: 0\n Locators: 0 1\n}',
         locators, '',
     ])
@@ -324,7 +383,7 @@ def build(conversion_tools):
     (model_dir / 'camera.pim').write_text(camera_model(), encoding='ascii')
     (model_dir / 'camera.pit').write_text(camera_traits(), encoding='ascii')
     write_texture(model_dir, 'housing', 16, 16, (28, 30, 33))
-    write_texture(model_dir, 'frontview', 512, 256, (22, 33, 43))
+    write_texture(model_dir, 'frontview', 512, 256, (0, 0, 0))
 
     tools = job / 'bin/win_x64/tools'
     subprocess.run([str(tools / 'resconvert.exe'), '-update', '-root', 'base'],
