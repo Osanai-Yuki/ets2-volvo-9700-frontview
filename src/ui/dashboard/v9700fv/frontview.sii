@@ -24,7 +24,7 @@ ui::window : _nameless.wnd {
  my_parent: null
 }
 ui::text : _nameless._.front_feed {
- text: "<img src=/material/environment/mirror/front_1x1_ui.mat xscale=stretch yscale=stretch color=FFFFFFFF>"
+ text: "<img src=/material/environment/mirror/front_1x1_ui.mat xscale=stretch yscale=stretch left=0.01 right=0.99 color=FFFFFFFF>"
  coords_l: 0
  coords_r: 512
  coords_t: 256

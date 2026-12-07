@@ -204,3 +204,14 @@ v0.1.0 调整了这两处：UI 改用 `_nameless.wnd` 根与 `_nameless._.<name>
 - 本机 ETS2 1.62.3.3 在启用 `v0.2.2` 后反复记录 DX11 `Unable to map attribute (tangent)`。对应边框的法线贴图着色器要求切线，之前转换出的网格缺少该顶点属性。用户截图中实时画面可见，边框消失。
 - 生成边框网格时沿纹理 U 轴写入每个顶点的切线，并按 SCS 约定设置方向符号。读回转换后的 PMG，确认边框的 24 个顶点均包含切线，显示面网格、内饰材质与 UI 保持原有版本。游戏内边框亮度待复测。[SCS PIM 导出代码](https://github.com/SCSSoftware/BlenderTools/blob/master/addon/io_scs_tools/exp/pim/exporter.py)
 
+### 前视屏边缘采样和朝向（v0.2.4，2026-12-07）
+
+- 用户报告新屏左缘持续闪烁绿线。`v0.2.3` 的前镜 UI 采样覆盖整个 `front_1x1` 输入，模型 UV 触及可绘制纹理边界且启用了重复寻址。作为采样串色修复，新版横向各避开原生画面的 1%，模型 UV 在 512 × 256 的可绘制纹理四边各内收 2 个像素。转换后的屏幕材质在 U、V 两轴均使用边缘钳制。绿线是否消失待车内复测。
+- 从本机 ETS2 1.62.3.3 Coaches DLC 的 `accessory/int_display/digital_int.pmg` 提取原厂右屏显示面的四点，取其平均横轴与几何法线。`int_display` 在左舵内饰模型中的定位点为单位旋转。新屏法线朝驾驶位，偏航约 60.82°、向下约 2.64°，横边倾斜约 0.37°。新屏保留先前的安装中心，`cam_m_f` 与显示面共用朝向，取景点 `cam_f` 使用原参数。
+- 按相同版本的 `standard_143d6_int` 和 `digital_int` 网格检查，新屏外壳包围盒与这两处内饰网格无相交。已通过 SCS Conversion Tools 构建及 ZIP 校验。在游戏标题界面替换了同名测试包，安装文件与构建包的 SHA-256 一致。驾驶位观感和渲染待复测。
+
+### Steam 创意工坊首发（v0.2.4，2026-12-07）
+
+- SCS Workshop Uploader 1.62.1 初次校验发现版本索引需要通用包，并且声明 `dlc_bus` 依赖时不能同时使用同名子目录。改用带 `dlc_dependencies` 的 `base/` 布局，并添加仅显示兼容范围的通用信息包。使用安装的 ETS2 1.62.3.3 资源重新校验通过。工坊包与本地 ZIP 的 14 项游戏资源逐一一致。
+- 公开条目采用双语标题、640 × 360 JPG 封面和两张原始实机图，驾驶室截图在画廊首位。Steam 查询返回公开状态，页面描述与发布文案一致。[工坊页面](https://steamcommunity.com/sharedfiles/filedetails/?id=3852224944)
+

@@ -11,20 +11,20 @@ Volvo 9700 DD FrontView（沃尔沃 9700 DD 电子前补盲系统）面向《欧
 - 画面覆盖车头右前角、近距离地面及路缘，驾驶时持续显示；实际视角和 FOV 通过游戏内测试调校。
 - 使用独立车内横屏，放在原厂右电子镜正下方。屏幕尺寸以反馈图二红框以及驾驶视野为准，采用黑色窄边框和低反光设计。保留原厂右电子镜的完整画面。
 - 镜头取景按反馈图二褐色标记调校。画面边缘应留出可作为距离参照的车身右前轮廓，主要画面覆盖右前近地盲区及路缘。
-- 候选方案是复用原生 Front Mirror 渲染通道，并在 Mirrors 分类提供 `Factory Camera Mirrors + FrontView` 选项。这些均为设计假设，须先确认通道独立性、挂载方式和适配限制。
+- 复用原生 Front Mirror 渲染通道，摄像头配件条目为 `FrontView Right-Front Camera`。装上该配件时挂载独立横屏，具体定位点及限制见 [实现状态](mount-prototype.md)。
 - 目标为平均帧率下降不超过 5%；同时记录帧时间及显存占用。性能目标需要相同场景的实测，不视为已达成。
 
 ## 标识与发布目标
 
 | 项目 | 约定 |
 | --- | --- |
-| 项目名称 | Volvo 9700 DD FrontView |
-| 英文全称 | Volvo 9700 DD Front Blind Spot Camera |
-| 建议仓库名 | `ets2-9700dd-frontview` |
-| 计划产物名 | `9700dd_frontview.scs` |
-| 自有资源标识前缀 | `v9700fv`，实际语法和长度限制待核实 |
-| 原型 / 正式版 | `0.1.0-alpha` / `1.0.0` |
-| 计划渠道 | Steam Workshop、GitHub |
+| 显示名称 | 沃尔沃 9700 DD 右前补盲 \| Volvo 9700 DD FrontView |
+| 仓库名 | `ets2-volvo-9700-frontview` |
+| 本地安装包 | `v9700fv_mount_prototype.zip` |
+| 工坊版本目录 | `v9700fv_mount_prototype` |
+| 自有资源标识前缀 | `v9700fv` |
+| 版本来源 | `src/manifest.sii` 的 `package_version` |
+| 渠道 | Steam Workshop、GitHub |
 | 自有代码和原创资源 | MIT；不包含 SCS 原厂或其他第三方资源 |
 
 资源路径、定义语法、依赖声明和发布形式须由实际资源及官方文档确认。不得将未授权的原厂解包内容提交或打包发布。

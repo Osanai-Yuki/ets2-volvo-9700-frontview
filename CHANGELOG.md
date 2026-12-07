@@ -2,6 +2,12 @@
 
 `v0.1.0` 至 `v0.2.3` 各版本均已作为 GitHub 预发布上传，安装包见 [Releases](https://github.com/Osanai-Yuki/ets2-volvo-9700-frontview/releases)。以下条目按版本倒序记录。
 
+## v0.2.4 前视屏边缘与朝向
+
+- 前视 UI 略微内收横向取样，显示面避开可绘制纹理边缘并使用边缘钳制，针对左缘闪烁的绿线。
+- 按原厂右电子镜显示面的朝向旋转新屏和边框，将 `cam_m_f` 同步对齐显示面。
+- 首次发布至 Steam 创意工坊，ZIP、工坊版本目录和车内 MOD 名称使用统一的发布信息。[工坊页面](https://steamcommunity.com/sharedfiles/filedetails/?id=3852224944)
+
 ## v0.2.3 边框渲染修复
 
 - 补齐边框法线贴图所需的顶点切线，修正 `v0.2.2` 的 DX11 顶点输入错误。沿用室内反射材质和广角显示网格。

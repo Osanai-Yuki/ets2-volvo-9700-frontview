@@ -3,6 +3,8 @@
 !/reference/README.md
 /dist/*
 !/dist/README.md
+/downloads/
+/workshop/media/0[12]-*.png
 
 # Local machine and editor files
 .DS_Store

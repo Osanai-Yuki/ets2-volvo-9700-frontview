@@ -33,14 +33,15 @@ INT_SET_GLASS_ROT = (6.123234262925839e-17, 0.0, 1.0, 0.0)
 # The interior model is the cabin frame translated by this offset, taken from the
 # int_display locator that both models share.
 CAB_TO_INT = (0.6869797706604004, -2.0000039711594582, 5.7000017166137695)
-# The screen placement was confirmed in game while it was still authored on the
-# exterior set_glass locator, so it is still authored there and converted.
-SET_GLASS_POS = (0.0, 2.029369831085205, -7.049956798553467)
-SET_GLASS_ROT = (6.123234262925839e-17, 0.0, 1.0, 0.0)
-SCREEN_CENTER = (-0.90, -0.2433, -0.4258)
-SCREEN_YAW = math.radians(34)
+# Screen pose in the cabin frame. The center is the previously tested placement.
+# Rotation comes from the right display quad in ETS2 1.62.3.3's digital_int.pmg,
+# using the face toward the driver and the int_display locator's identity rotation.
+SCREEN_CENTER = (0.90, 1.786069831085205, -6.624156798553467)
+SCREEN_ROT = (0.862217213, 0.021486287, -0.506004368, 0.008910487)
 SCREEN_FACE_DEPTH = 0.011
 SCREEN_LENS_WARP = 0.12
+SCREEN_DRAWABLE_SIZE = (512, 256)
+SCREEN_EDGE_INSET_PIXELS = 2
 
 
 def pix_vector(values):
@@ -73,16 +74,6 @@ def apply(matrix, vector):
 
 def transpose(matrix):
     return tuple(tuple(matrix[j][i] for j in range(3)) for i in range(3))
-
-
-SET_GLASS_MATRIX = quat_matrix(SET_GLASS_ROT)
-
-
-def to_cab(point, direction):
-    """Convert a point and a direction from the set_glass frame to the cabin frame."""
-    point = apply(SET_GLASS_MATRIX, point)
-    return (tuple(SET_GLASS_POS[i] + point[i] for i in range(3)),
-            apply(SET_GLASS_MATRIX, direction))
 
 
 def to_local(pos, rot, point, direction):
@@ -139,29 +130,24 @@ def model_piece(index, faces, *, with_tangents=False):
 
 
 def screen_uv(x, y):
-    """Apply a mild barrel warp with the input and output edges aligned."""
+    """Apply the barrel warp inside the drawable texture's edge pixels."""
     # Scale inward more toward the center of each axis. The cross terms bend
-    # straight lines without cropping the source frame or folding the UV grid.
+    # straight lines without folding the UV grid.
     u = x * (1 - SCREEN_LENS_WARP * (1 - x * x) * (1 - 0.5 * y * y))
     v = y * (1 - SCREEN_LENS_WARP * (1 - y * y) * (1 - 0.5 * x * x))
-    # Retain the correction for the native mirror feed's horizontal reversal.
-    return ((1 - u) / 2, (1 - v) / 2)
+    margin_u, margin_v = (SCREEN_EDGE_INSET_PIXELS / size for size in SCREEN_DRAWABLE_SIZE)
+    # Keep the mirror feed's horizontal correction and avoid filtering its border.
+    return (0.5 - u * (0.5 - margin_u), 0.5 - v * (0.5 - margin_v))
 
 
 def display_model():
-    # The screen keeps its confirmed cab position below the factory right camera
-    # mirror; the accessory itself is mounted on the interior set_glass locator.
-    yaw = SCREEN_YAW + math.pi
-    cosine, sine = math.cos(yaw), math.sin(yaw)
-
-    def rotate(x, y, z):
-        return (x * cosine - z * sine, y, x * sine + z * cosine)
+    rotation = quat_matrix(SCREEN_ROT)
 
     def face(points, normal, uv=((0, 1), (1, 1), (1, 0), (0, 0))):
+        direction = apply(rotation, normal)
         vertices = []
         for point, texture_coord in zip(points, uv):
-            position = tuple(a + b for a, b in zip(rotate(*point), SCREEN_CENTER))
-            position, direction = to_cab(position, rotate(*normal))
+            position = tuple(a + b for a, b in zip(apply(rotation, point), SCREEN_CENTER))
             vertices.append((*interior_point(position, direction), texture_coord, (1, 1, 1, 1)))
         return vertices
 
@@ -258,15 +244,12 @@ def camera_housing():
 def camera_model():
     housing = camera_housing()
     lens = tuple(origin + offset for origin, offset in zip(FLAG_R_POS, FRONT_LENS_OFFSET))
-    # Keep both front mirror locators in the working cab coordinate frames.
-    half_yaw = SCREEN_YAW / 2
-    mirror_rot = (math.cos(half_yaw), 0, -math.sin(half_yaw), 0)
-    mirror_normal = apply(quat_matrix(mirror_rot), (0, 0, 1))
-    screen_center, _ = to_cab(SCREEN_CENTER, (0, 0, 1))
+    # The mirror locator shares the display face's center and orientation.
+    mirror_normal = apply(quat_matrix(SCREEN_ROT), (0, 0, 1))
     mirror_center = tuple(center + SCREEN_FACE_DEPTH * normal
-                          for center, normal in zip(screen_center, mirror_normal))
+                          for center, normal in zip(SCREEN_CENTER, mirror_normal))
     mirror_pos, _ = exterior_point(mirror_center, mirror_normal)
-    cam_rot_m_f = quat_mul(quat_conj(FLAG_R_ROT), mirror_rot)
+    cam_rot_m_f = quat_mul(quat_conj(FLAG_R_ROT), SCREEN_ROT)
     cam_rot_f = quat_mul(quat_conj(FLAG_R_ROT), front_camera_rotation())
     cam_pos, _ = exterior_point(lens, (0, 0, 1))
     locators = '\n'.join([
@@ -408,11 +391,11 @@ def camera_traits():
     ])
 
 
-def write_texture(model_dir, name, width, height, color):
+def write_texture(model_dir, name, width, height, color, *, address='repeat'):
     header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
     (model_dir / f'{name}.tga').write_bytes(header + bytes(reversed(color)) * (width * height))
     (model_dir / f'{name}.tobj').write_text(
-        f'map 2d\n /{MODEL_PATH.as_posix()}/{name}.tga\naddr\n repeat\n repeat\ntrilinear\n',
+        f'map 2d\n /{MODEL_PATH.as_posix()}/{name}.tga\naddr\n {address}\n {address}\ntrilinear\n',
         encoding='ascii',
     )
 
@@ -435,7 +418,7 @@ def build(conversion_tools):
     (model_dir / 'camera.pim').write_text(camera_model(), encoding='ascii')
     (model_dir / 'camera.pit').write_text(camera_traits(), encoding='ascii')
     write_texture(model_dir, 'housing', 16, 16, (28, 30, 33))
-    write_texture(model_dir, 'frontview', 512, 256, (0, 0, 0))
+    write_texture(model_dir, 'frontview', *SCREEN_DRAWABLE_SIZE, (0, 0, 0), address='clamp_to_edge')
 
     tools = job / 'bin/win_x64/tools'
     subprocess.run([str(tools / 'resconvert.exe'), '-update', '-root', 'base'],
